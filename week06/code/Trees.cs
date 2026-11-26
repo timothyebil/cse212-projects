@@ -1,3 +1,7 @@
+// Author: Timothy Ebil
+// Course: CSE 212 - Programming with Data Structures
+// Assignment: W06 Code: Trees (Trees.cs)
+
 public static class Trees
 {
     /// <summary>
@@ -49,5 +53,16 @@ public static class Trees
     private static void InsertMiddle(int[] sortedNumbers, int first, int last, BinarySearchTree bst)
     {
         // TODO Start Problem 5
+        // Base Case: when the index range is empty, stop recursing
+        if (first > last)
+            return;
+
+        // Calculate the middle index without overflow and insert its value into the BST
+        int mid = first + (last - first) / 2;
+        bst.Insert(sortedNumbers[mid]);
+
+        // Recursively insert the middle of the left half and the right half
+        InsertMiddle(sortedNumbers, first, mid - 1, bst);
+        InsertMiddle(sortedNumbers, mid + 1, last, bst);
     }
 }

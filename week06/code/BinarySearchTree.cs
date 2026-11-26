@@ -1,3 +1,7 @@
+// Author: Timothy Ebil
+// Course: CSE 212 - Programming with Data Structures
+// Assignment: W06 Code: Trees (BinarySearchTree.cs)
+
 using System.Collections;
 
 public class BinarySearchTree : IEnumerable<int>
@@ -81,6 +85,13 @@ public class BinarySearchTree : IEnumerable<int>
     private void TraverseBackward(Node? node, List<int> values)
     {
         // TODO Problem 3
+        // Reverse in-order traversal (Right -> Node -> Left) collects values in descending order
+        if (node is not null)
+        {
+            TraverseBackward(node.Right, values);
+            values.Add(node.Data);
+            TraverseBackward(node.Left, values);
+        }
     }
 
     /// <summary>
