@@ -1,3 +1,7 @@
+// Author: Timothy Ebil
+// Course: CSE 212 - Programming with Data Structures
+// Assignment: W05 Code: Recursion
+
 using System.Collections;
 
 public static class Recursion
@@ -11,11 +15,17 @@ public static class Recursion
     /// in terms of recursive call on a smaller problem and 
     /// to identify a base case (terminating case).  If the value of
     /// n <= 0, just return 0.   A loop should not be used.
+    /// Time Complexity: O(n) | Space Complexity: O(n)
     /// </summary>
     public static int SumSquaresRecursive(int n)
     {
         // TODO Start Problem 1
-        return 0;
+        // Base Case: when n is zero or negative, stop recursing and return 0
+        if (n <= 0)
+            return 0;
+
+        // Recursive Step: n^2 plus the sum of squares from 1 to (n - 1)
+        return (n * n) + SumSquaresRecursive(n - 1);
     }
 
     /// <summary>
@@ -36,10 +46,24 @@ public static class Recursion
     ///
     /// You can assume that the size specified is always valid (between 1 
     /// and the length of the letters list).
+    /// Time Complexity: O(n! / (n - size)!) | Space Complexity: O(size)
     /// </summary>
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
         // TODO Start Problem 2
+        // Base Case: once the built word reaches the target length, record it in results
+        if (word.Length == size)
+        {
+            results.Add(word);
+            return;
+        }
+
+        // Recursive Step: try appending each remaining unused letter
+        for (var i = 0; i < letters.Length; i++)
+        {
+            var lettersLeft = letters.Remove(i, 1);
+            PermutationsChoose(results, lettersLeft, size, word + letters[i]);
+        }
     }
 
     /// <summary>
@@ -83,9 +107,14 @@ public static class Recursion
     /// to update this function to use memoization.  The parameter
     /// 'remember' has already been added as an input parameter to 
     /// the function for you to complete this task.
+    /// Time Complexity: O(s) | Space Complexity: O(s)
     /// </summary>
     public static decimal CountWaysToClimb(int s, Dictionary<int, decimal>? remember = null)
     {
+        // Initialize the memoization dictionary on the first call
+        if (remember is null)
+            remember = new Dictionary<int, decimal>();
+
         // Base Cases
         if (s == 0)
             return 0;
@@ -97,9 +126,15 @@ public static class Recursion
             return 4;
 
         // TODO Start Problem 3
+        // Check if we have already solved this step count
+        if (remember.ContainsKey(s))
+            return remember[s];
 
-        // Solve using recursion
-        decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+        // Solve using recursion and pass the 'remember' dictionary along
+        decimal ways = CountWaysToClimb(s - 1, remember) + CountWaysToClimb(s - 2, remember) + CountWaysToClimb(s - 3, remember);
+
+        // Cache the computed result before returning
+        remember[s] = ways;
         return ways;
     }
 
@@ -115,15 +150,29 @@ public static class Recursion
     ///	
     /// Using recursion, insert all possible binary strings for a given pattern into the results list.  You might find 
     /// some of the string functions like IndexOf and [..X] / [X..] to be useful in solving this problem.
+    /// Time Complexity: O(2^k) where k is the number of '*' wildcards | Space Complexity: O(k)
     /// </summary>
     public static void WildcardBinary(string pattern, List<string> results)
     {
         // TODO Start Problem 4
+        int index = pattern.IndexOf('*');
+
+        // Base Case: no '*' wildcards remain in the string
+        if (index == -1)
+        {
+            results.Add(pattern);
+            return;
+        }
+
+        // Recursive Step: replace the first '*' with '0' and '1' in separate branches
+        WildcardBinary(pattern[..index] + "0" + pattern[(index + 1)..], results);
+        WildcardBinary(pattern[..index] + "1" + pattern[(index + 1)..], results);
     }
 
     /// <summary>
     /// Use recursion to insert all paths that start at (0,0) and end at the
     /// 'end' square into the results list.
+    /// Time Complexity: O(4^(n^2)) worst case | Space Complexity: O(n^2)
     /// </summary>
     public static void SolveMaze(List<string> results, Maze maze, int x = 0, int y = 0, List<ValueTuple<int, int>>? currPath = null)
     {
@@ -136,8 +185,31 @@ public static class Recursion
         // currPath.Add((1,2)); // Use this syntax to add to the current path
 
         // TODO Start Problem 5
-        // ADD CODE HERE
+        // Add the current square to the active path
+        currPath.Add((x, y));
 
-        // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
+        // Base Case: if we reached the end square, record the full path and backtrack
+        if (maze.IsEnd(x, y))
+        {
+            results.Add(currPath.AsString());
+            currPath.RemoveAt(currPath.Count - 1);
+            return;
+        }
+
+        // Recursive Step: explore all 4 valid neighboring directions (Right, Down, Left, Up)
+        if (maze.IsValidMove(currPath, x + 1, y))
+            SolveMaze(results, maze, x + 1, y, currPath);
+
+        if (maze.IsValidMove(currPath, x, y + 1))
+            SolveMaze(results, maze, x, y + 1, currPath);
+
+        if (maze.IsValidMove(currPath, x - 1, y))
+            SolveMaze(results, maze, x - 1, y, currPath);
+
+        if (maze.IsValidMove(currPath, x, y - 1))
+            SolveMaze(results, maze, x, y - 1, currPath);
+
+        // Backtrack: remove the current square before returning so other branches can visit it
+        currPath.RemoveAt(currPath.Count - 1);
     }
 }
